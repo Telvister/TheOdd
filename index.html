@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>The Odd — A Game of Colors</title>
+<title>The Odd — A Color Game</title>
 <style>
 :root {
 --bg: #fdf3c7;
@@ -55,17 +56,15 @@ flex-direction: column;
 transition: background 0.2s ease, color 0.2s ease;
 }
 
-
 .topbar {
 height: 52px;
+flex-shrink: 0;
 background: var(--bar-bg);
 border-bottom: 1px solid var(--border);
 display: flex;
 align-items: center;
 justify-content: space-between;
 padding: 0 14px;
-position: sticky;
-top: 0;
 z-index: 30;
 }
 
@@ -146,69 +145,97 @@ display: none !important;
 
 .screen {
 flex: 1;
+min-height: 0;
 width: 100%;
 max-width: 720px;
 margin: 0 auto;
-padding: 20px 16px 32px;
+padding: 16px 16px 24px;
 display: flex;
 flex-direction: column;
 }
 
-#loginScreen {
+#loginScreen,
+#registerScreen {
 justify-content: center;
 align-items: center;
 }
 
-.login-row {
-display: flex;
-align-items: center;
-gap: 10px;
+.auth-card {
 width: 100%;
-max-width: 390px;
-}
-
-.login-input {
-flex: 1;
-height: 52px;
-padding: 0 18px;
-border-radius: 14px;
-border: 1.5px solid var(--border);
+max-width: 380px;
 background: var(--surface);
-color: var(--text);
-font-size: 1rem;
-outline: none;
+border: 1px solid var(--border);
+border-radius: 18px;
+padding: 24px 20px;
 box-shadow: var(--shadow);
+display: flex;
+flex-direction: column;
+gap: 12px;
 }
 
-.login-input:focus {
+.auth-title {
+font-size: 1.35rem;
+font-weight: 800;
+text-align: center;
+margin-bottom: 4px;
+}
+
+.auth-input {
+width: 100%;
+height: 48px;
+padding: 0 15px;
+border-radius: 12px;
+border: 1.5px solid var(--border);
+background: var(--bg);
+color: var(--text);
+font-size: 0.98rem;
+outline: none;
+}
+
+.auth-input:focus {
 border-color: var(--accent);
 }
 
-.login-go {
-width: 52px;
-height: 52px;
-border-radius: 14px;
+.auth-submit {
+height: 48px;
+border-radius: 12px;
 border: none;
 background: var(--accent);
 color: #ffffff;
-font-size: 1.35rem;
+font-size: 1rem;
+font-weight: 700;
 cursor: pointer;
-display: grid;
-place-items: center;
-box-shadow: var(--shadow);
-flex-shrink: 0;
+margin-top: 2px;
 }
 
-.login-go:hover {
+.auth-submit:hover {
 background: var(--accent-hover);
 }
 
-.error-msg {
-margin-top: 12px;
-min-height: 20px;
+.auth-switch {
+text-align: center;
 font-size: 0.9rem;
+color: var(--muted);
+margin-top: 2px;
+}
+
+.auth-link {
+color: var(--accent);
+text-decoration: underline;
+cursor: pointer;
+font-weight: 600;
+}
+
+.auth-link:hover {
+color: var(--accent-hover);
+}
+
+.error-msg {
+min-height: 18px;
+font-size: 0.88rem;
 color: var(--danger);
 font-weight: 500;
+text-align: center;
 }
 
 #homeScreen {
@@ -222,7 +249,7 @@ text-align: center;
 .home-bottom-spacer { flex: 1.4; }
 
 .game-title {
-font-size: clamp(2.3rem, 6vw, 3.3rem);
+font-size: clamp(3rem, 9vw, 5rem);
 font-weight: 800;
 letter-spacing: -0.03em;
 }
@@ -281,7 +308,8 @@ background: var(--accent-hover);
 
 #gameScreen {
 align-items: center;
-gap: 18px;
+justify-content: flex-start;
+gap: 14px;
 }
 
 .hud {
@@ -289,71 +317,159 @@ display: flex;
 align-items: center;
 justify-content: center;
 gap: 28px;
-margin-top: 4px;
+margin: auto 0;
+}
+
+
+.timer-col {
+display: flex;
+flex-direction: column;
+align-items: center;
 }
 
 .clock-wrap {
 position: relative;
-width: 82px;
-height: 82px;
+width: 146px;
+height: 146px;
 display: grid;
 place-items: center;
 }
 
 .clock-svg {
-width: 82px;
-height: 82px;
+width: 146px;
+height: 146px;
 transform: rotate(-90deg);
 }
 
 .clock-track {
 fill: none;
 stroke: var(--border);
-stroke-width: 7;
+stroke-width: 8;
 }
 
 .clock-progress {
 fill: none;
 stroke: var(--accent);
-stroke-width: 7;
+stroke-width: 8;
 stroke-linecap: round;
 transition: stroke-dashoffset 0.1s linear;
 }
 
 .clock-num {
 position: absolute;
-font-size: 1.4rem;
+font-size: 2.65rem;
 font-weight: 800;
 font-variant-numeric: tabular-nums;
+}
+
+.lives-row {
+display: flex;
+justify-content: center;
+gap: 14px;
+}
+
+.life-cross {
+font-size: 1.55rem;
+font-weight: 900;
+color: var(--danger);
+-webkit-text-stroke: 1.8px var(--danger);
+opacity: 0.22;
+line-height: 1;
+transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.life-cross.used {
+opacity: 1;
+transform: scale(1.1);
 }
 
 .score-box {
 background: var(--surface);
 border: 1px solid var(--border);
-border-radius: 14px;
-padding: 10px 20px;
-min-width: 108px;
-text-align: center;
+border-radius: 18px;
+height: 146px;
+padding: 10px 26px;
+min-width: 170px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: space-between;
 box-shadow: var(--shadow);
 }
 
 .score-label {
-font-size: 0.78rem;
+font-size: 1.05rem;
 text-transform: uppercase;
 letter-spacing: 0.06em;
 color: var(--muted);
 font-weight: 700;
+line-height: 1;
 }
 
 .score-val {
-font-size: 1.55rem;
+font-size: 3.1rem;
 font-weight: 800;
+line-height: 1;
 font-variant-numeric: tabular-nums;
 }
 
+
+
+.lives-row {
+display: flex;
+justify-content: center;
+gap: 14px;
+}
+
+.life-cross {
+font-size: 1.9rem;
+font-weight: 900;
+color: var(--danger);
+-webkit-text-stroke: 2.2px var(--danger);
+opacity: 0.22;
+line-height: 1;
+transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.life-cross.used {
+opacity: 1;
+transform: scale(1.1);
+}
+
+.score-box {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 18px;
+height: 128px;
+padding: 10px 26px;
+min-width: 170px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: space-between;
+box-shadow: var(--shadow);
+}
+
+.score-label {
+font-size: 1.05rem;
+text-transform: uppercase;
+letter-spacing: 0.06em;
+color: var(--muted);
+font-weight: 700;
+line-height: 1;
+}
+
+.score-val {
+font-size: 3.1rem;
+font-weight: 800;
+line-height: 1;
+font-variant-numeric: tabular-nums;
+}
+
+
 .board {
-width: min(90vw, 430px);
-height: min(90vw, 430px);
+width: min(88vw, 52dvh, 410px);
+height: min(88vw, 52dvh, 410px);
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: 18px;
@@ -364,6 +480,7 @@ box-shadow: var(--shadow);
 }
 
 .tile {
+position: relative;
 width: 100%;
 height: 100%;
 border: none;
@@ -375,12 +492,47 @@ transition: transform 0.08s ease;
 transform: scale(0.95);
 }
 
+.tile.reveal-answer {
+clip-path: none;
+border-radius: 12px;
+z-index: 2;
+}
+
+.tile.reveal-answer::after {
+content: "";
+position: absolute;
+inset: -12px;
+border: 5px solid var(--danger);
+border-radius: 50%;
+pointer-events: none;
+}
+
 .shape-square { border-radius: 12px; }
 .shape-circle { border-radius: 50%; }
 .shape-pill { border-radius: 999px / 48%; }
 .shape-diamond { clip-path: polygon(50% 3%, 97% 50%, 50% 97%, 3% 50%); border-radius: 0; }
 .shape-hex { clip-path: polygon(25% 5%, 75% 5%, 98% 50%, 75% 95%, 25% 95%, 2% 50%); border-radius: 0; }
 .shape-triangle { clip-path: polygon(50% 4%, 96% 94%, 4% 94%); border-radius: 0; }
+
+.post-round-bar {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 8px;
+margin-top: 2px;
+}
+
+.post-round-msg {
+font-size: 0.96rem;
+font-weight: 700;
+color: var(--text);
+text-align: center;
+}
+
+.post-round-actions {
+display: flex;
+gap: 10px;
+}
 
 .overlay {
 position: fixed;
@@ -399,6 +551,7 @@ max-width: 340px;
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: 18px;
+
 padding: 24px 20px;
 text-align: center;
 box-shadow: var(--shadow);
@@ -467,9 +620,8 @@ cursor: pointer;
 
 .btn-simple:hover { background: var(--bar-bg); }
 
-
 #leaderboardScreen {
-gap: 16px;
+gap: 14px;
 min-height: 0;
 }
 
@@ -478,10 +630,11 @@ display: grid;
 grid-template-columns: 1fr 1fr;
 gap: 8px;
 background: var(--bar-bg);
-
 padding: 5px;
 border-radius: 12px;
+flex-shrink: 0;
 }
+
 .lb-tab {
 border: none;
 background: transparent;
@@ -492,16 +645,20 @@ font-weight: 700;
 font-size: 0.95rem;
 cursor: pointer;
 }
+
 .lb-tab.active {
 background: var(--surface);
 color: var(--text);
 box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
+
 .lb-heading {
 font-size: 1.35rem;
 font-weight: 800;
 text-align: center;
+flex-shrink: 0;
 }
+
 .lb-list {
 background: var(--surface);
 border: 1px solid var(--border);
@@ -511,6 +668,7 @@ overscroll-behavior: contain;
 -webkit-overflow-scrolling: touch;
 box-shadow: var(--shadow);
 }
+
 .lb-row {
 display: flex;
 justify-content: space-between;
@@ -519,30 +677,33 @@ padding: 11px 16px;
 border-bottom: 1px solid var(--border);
 font-size: 0.95rem;
 }
+
 .lb-row:last-child {
 border-bottom: none;
 }
+
 .lb-rank {
 width: 38px;
 font-weight: 700;
 color: var(--muted);
 font-variant-numeric: tabular-nums;
 }
+
 .lb-name {
 flex: 1;
 font-weight: 600;
 }
+
 .lb-score {
 font-weight: 800;
 font-variant-numeric: tabular-nums;
 }
+
 .lb-empty {
 padding: 24px;
 text-align: center;
 color: var(--muted);
 }
-
-
 </style>
 </head>
 <body>
@@ -565,11 +726,32 @@ color: var(--muted);
 </header>
 
 <section id="loginScreen" class="screen">
-<div class="login-row">
-<input id="nameInput" class="login-input" type="text" placeholder="Enter your name" maxlength="24" />
-<button id="loginGoBtn" class="login-go" type="button" aria-label="Continue">→</button>
-</div>
+<div class="auth-card">
+<h1 class="auth-title">Login</h1>
+<input id="loginIdInput" class="auth-input" type="text" placeholder="Player ID" maxlength="24" />
+<input id="loginPwInput" class="auth-input" type="password" placeholder="Password" />
 <div id="loginError" class="error-msg"></div>
+<button id="loginGoBtn" class="auth-submit" type="button">Login</button>
+<p class="auth-switch">
+If you do not have an account,
+<a id="goRegisterLink" class="auth-link" href="#register">register here</a>
+</p>
+</div>
+</section>
+
+<section id="registerScreen" class="screen hidden">
+<div class="auth-card">
+<h1 class="auth-title">Register</h1>
+<input id="regIdInput" class="auth-input" type="text" placeholder="Player ID" maxlength="24" />
+<input id="regPwInput" class="auth-input" type="password" placeholder="Password" />
+<input id="regPwConfirmInput" class="auth-input" type="password" placeholder="Confirm password" />
+<div id="regError" class="error-msg"></div>
+<button id="regGoBtn" class="auth-submit" type="button">Register</button>
+<p class="auth-switch">
+Already have an account?
+<a id="goLoginLink" class="auth-link" href="#login">login here</a>
+</p>
+</div>
 </section>
 
 <section id="homeScreen" class="screen hidden">
@@ -593,6 +775,7 @@ color: var(--muted);
 
 <section id="gameScreen" class="screen hidden">
 <div class="hud">
+<div class="timer-col">
 <div class="clock-wrap">
 <svg class="clock-svg" viewBox="0 0 82 82">
 <circle class="clock-track" cx="41" cy="41" r="35"></circle>
@@ -600,12 +783,25 @@ color: var(--muted);
 </svg>
 <span id="clockNum" class="clock-num">60</span>
 </div>
+</div>
 <div class="score-box">
 <div class="score-label">Score</div>
 <div id="scoreVal" class="score-val">0</div>
+<div id="livesRow" class="lives-row" aria-label="Mistakes">
+<span class="life-cross">✕</span>
+<span class="life-cross">✕</span>
+<span class="life-cross">✕</span>
+</div>
 </div>
 </div>
 <div id="board" class="board"></div>
+<div id="postRoundBar" class="post-round-bar hidden">
+<div id="postRoundMsg" class="post-round-msg"></div>
+<div class="post-round-actions">
+<button id="underGridPlayAgainBtn" class="btn-primary" type="button">Play Again</button>
+<button id="underGridHomeBtn" class="btn-simple" type="button">Home</button>
+</div>
+</div>
 </section>
 
 <section id="leaderboardScreen" class="screen hidden">
@@ -630,7 +826,7 @@ color: var(--muted);
 <div id="quitOverlay" class="overlay hidden">
 <div class="slide-card">
 <h2>Are you going to quit?</h2>
-<p>Your current score will be saved to the leaderboard if above 0.</p>
+<p>Your best score will be saved to the leaderboard if above 0.</p>
 <div class="slide-actions">
 <button id="quitYesBtn" class="btn-red" type="button">Yes</button>
 <button id="quitNoBtn" class="btn-simple" type="button">No</button>
@@ -638,23 +834,14 @@ color: var(--muted);
 </div>
 </div>
 
-<div id="endOverlay" class="overlay hidden">
-<div class="slide-card">
-<h2>Time's Up</h2>
-<p id="endSummary"></p>
-<div class="slide-actions">
-<button id="playAgainBtn" class="btn-primary" type="button">Play Again</button>
-<button id="endHomeBtn" class="btn-simple" type="button">Home</button>
-</div>
-</div>
-</div>
-
 <script>
-
-
-var STORAGE_USERS = "theodd_users_v1";
-var STORAGE_SCORES = "theodd_scores_v1";
+var STORAGE_ACCOUNTS = "oddhue_accounts_v2";
+var STORAGE_SCORES = "oddhue_scores_v2";
+var STORAGE_LB_CACHE = "oddhue_lb_cache_v2";
+var OTHER_REFRESH_MS = 5 * 60 * 1000;
 var RING_CIRCUMFERENCE = 2 * Math.PI * 35;
+var MAX_MISTAKES = 3;
+
 var SHAPE_POOL = new Array(
 "shape-circle",
 "shape-diamond",
@@ -662,10 +849,15 @@ var SHAPE_POOL = new Array(
 "shape-pill",
 "shape-triangle"
 );
+
 var BASE_HUES = new Array(0, 28, 52, 95, 145, 185, 215, 255, 290, 330);
+
 var playerName = "";
 var currentMode = "rush";
+var activeLbMode = "rush";
 var completed = 0;
+var mistakes = 0;
+var currentOddIndex = -1;
 var timerStarted = false;
 var totalDuration = 60;
 var remainingTime = 60;
@@ -673,25 +865,42 @@ var tickHandle = null;
 var lastTickMs = 0;
 var lastHueIndex = -1;
 var gameActive = false;
+
 var loginScreen = document.getElementById("loginScreen");
+var registerScreen = document.getElementById("registerScreen");
 var homeScreen = document.getElementById("homeScreen");
 var gameScreen = document.getElementById("gameScreen");
 var leaderboardScreen = document.getElementById("leaderboardScreen");
+
 var quitBtn = document.getElementById("quitBtn");
 var backBtn = document.getElementById("backBtn");
 var menuBtn = document.getElementById("menuBtn");
 var menuDropdown = document.getElementById("menuDropdown");
+
 var lightOption = document.getElementById("lightOption");
 var darkOption = document.getElementById("darkOption");
 var checkLight = document.getElementById("checkLight");
 var checkDark = document.getElementById("checkDark");
-var nameInput = document.getElementById("nameInput");
+var loginIdInput = document.getElementById("loginIdInput");
+var loginPwInput = document.getElementById("loginPwInput");
 var loginGoBtn = document.getElementById("loginGoBtn");
 var loginError = document.getElementById("loginError");
+var goRegisterLink = document.getElementById("goRegisterLink");
+var regIdInput = document.getElementById("regIdInput");
+var regPwInput = document.getElementById("regPwInput");
+var regPwConfirmInput = document.getElementById("regPwConfirmInput");
+var regGoBtn = document.getElementById("regGoBtn");
+var regError = document.getElementById("regError");
+var goLoginLink = document.getElementById("goLoginLink");
 var clockProgress = document.getElementById("clockProgress");
 var clockNum = document.getElementById("clockNum");
+var livesCrosses = document.querySelectorAll("#livesRow .life-cross");
 var scoreVal = document.getElementById("scoreVal");
 var board = document.getElementById("board");
+var postRoundBar = document.getElementById("postRoundBar");
+var postRoundMsg = document.getElementById("postRoundMsg");
+var underGridPlayAgainBtn = document.getElementById("underGridPlayAgainBtn");
+var underGridHomeBtn = document.getElementById("underGridHomeBtn");
 var ruleOverlay = document.getElementById("ruleOverlay");
 var ruleTitle = document.getElementById("ruleTitle");
 var ruleText = document.getElementById("ruleText");
@@ -699,10 +908,6 @@ var ruleStartBtn = document.getElementById("ruleStartBtn");
 var quitOverlay = document.getElementById("quitOverlay");
 var quitYesBtn = document.getElementById("quitYesBtn");
 var quitNoBtn = document.getElementById("quitNoBtn");
-var endOverlay = document.getElementById("endOverlay");
-var endSummary = document.getElementById("endSummary");
-var playAgainBtn = document.getElementById("playAgainBtn");
-var endHomeBtn = document.getElementById("endHomeBtn");
 var lbTabRush = document.getElementById("lbTabRush");
 var lbTabSurvival = document.getElementById("lbTabSurvival");
 var lbHeading = document.getElementById("lbHeading");
@@ -720,8 +925,26 @@ return fallback;
 function saveJson(key, value) {
 localStorage.setItem(key, JSON.stringify(value));
 }
+function hashPassword(text) {
+if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+var bytes = new TextEncoder().encode("oddhue_v2:" + text);
+return window.crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+var arr = Array.from(new Uint8Array(buf));
+return arr.map(function (b) {
+return b.toString(16).padStart(2, "0");
+}).join("");
+});
+}
+var h = 2166136261;
+for (var i = 0; i < text.length; i++) {
+h ^= text.charCodeAt(i);
+h = Math.imul(h, 16777619);
+}
+return Promise.resolve(String(h >>> 0));
+}
 function showScreen(target) {
 loginScreen.classList.toggle("hidden", target !== "login");
+registerScreen.classList.toggle("hidden", target !== "register");
 homeScreen.classList.toggle("hidden", target !== "home");
 gameScreen.classList.toggle("hidden", target !== "game");
 leaderboardScreen.classList.toggle("hidden", target !== "leaderboard");
@@ -754,29 +977,92 @@ applyTheme("dark");
 document.addEventListener("click", function () {
 menuDropdown.classList.remove("open");
 });
-function handleLogin() {
-var trimmed = nameInput.value.trim();
-if (!trimmed) {
-loginError.textContent = "Please type a name first.";
-return;
-}
-var users = loadJson(STORAGE_USERS, new Array());
-var exists = users.some(function (u) {
-return u.toLowerCase() === trimmed.toLowerCase();
+goRegisterLink.addEventListener("click", function (e) {
+e.preventDefault();
+loginError.textContent = "";
+regError.textContent = "";
+regIdInput.value = loginIdInput.value.trim();
+regPwInput.value = "";
+regPwConfirmInput.value = "";
+showScreen("register");
 });
-if (exists) {
-loginError.textContent = "That name is already taken. Try another.";
+goLoginLink.addEventListener("click", function (e) {
+e.preventDefault();
+regError.textContent = "";
+loginError.textContent = "";
+loginIdInput.value = regIdInput.value.trim();
+loginPwInput.value = "";
+showScreen("login");
+});
+function handleLogin() {
+var id = loginIdInput.value.trim();
+var pw = loginPwInput.value;
+if (!id || !pw) {
+loginError.textContent = "Enter both your Player ID and password.";
 return;
 }
-users.push(trimmed);
-saveJson(STORAGE_USERS, users);
-playerName = trimmed;
+var accounts = loadJson(STORAGE_ACCOUNTS, new Array());
+var found = accounts.find(function (acc) {
+return acc.id.toLowerCase() === id.toLowerCase();
+});
+if (!found) {
+loginError.textContent = "Player ID not found.";
+return;
+}
+hashPassword(pw).then(function (digest) {
+if (digest !== found.pwHash) {
+loginError.textContent = "Incorrect password.";
+return;
+}
+playerName = found.id;
 loginError.textContent = "";
 showScreen("home");
+});
+}
+function handleRegister() {
+var id = regIdInput.value.trim();
+var pw = regPwInput.value;
+var confirmPw = regPwConfirmInput.value;
+if (!id || !pw || !confirmPw) {
+regError.textContent = "Fill in all fields.";
+return;
+}
+if (pw !== confirmPw) {
+regError.textContent = "Passwords do not match.";
+return;
+}
+var accounts = loadJson(STORAGE_ACCOUNTS, new Array());
+var exists = accounts.some(function (acc) {
+return acc.id.toLowerCase() === id.toLowerCase();
+});
+if (exists) {
+regError.textContent = "That Player ID is already registered.";
+return;
+}
+hashPassword(pw).then(function (digest) {
+accounts.push({ id: id, pwHash: digest });
+saveJson(STORAGE_ACCOUNTS, accounts);
+playerName = id;
+regError.textContent = "";
+showScreen("home");
+});
 }
 loginGoBtn.addEventListener("click", handleLogin);
-nameInput.addEventListener("keydown", function (e) {
+loginIdInput.addEventListener("keydown", function (e) {
 if (e.key === "Enter") handleLogin();
+});
+loginPwInput.addEventListener("keydown", function (e) {
+if (e.key === "Enter") handleLogin();
+});
+regGoBtn.addEventListener("click", handleRegister);
+regIdInput.addEventListener("keydown", function (e) {
+if (e.key === "Enter") handleRegister();
+});
+regPwInput.addEventListener("keydown", function (e) {
+if (e.key === "Enter") handleRegister();
+});
+regPwConfirmInput.addEventListener("keydown", function (e) {
+if (e.key === "Enter") handleRegister();
 });
 document.getElementById("rushBtn").addEventListener("click", function () {
 openMode("rush");
@@ -787,18 +1073,21 @@ openMode("survival");
 function openMode(mode) {
 currentMode = mode;
 completed = 0;
+mistakes = 0;
 timerStarted = false;
 totalDuration = mode === "rush" ? 60 : 20;
 remainingTime = totalDuration;
 scoreVal.textContent = "0";
+postRoundBar.classList.add("hidden");
 updateClockVisual();
+updateLivesVisual();
 showScreen("game");
 renderRound();
 ruleTitle.textContent = mode === "rush" ? "Color Rush" : "Color Survival";
 ruleText.textContent =
 mode === "rush"
-? "Find the odd color as many times as possible within 60 seconds. The timer starts after you finish the first one."
-: "Find the odd color within 20 seconds each round. The timer starts after you finish the first one.";
+? "Find the odd color as many times as possible within 60 seconds. You can only get 3 wrong in total. The timer starts after you finish the first one."
+: "Find the odd color within 20 seconds each round. You can only get 3 wrong in total. The timer starts after you finish the first one.";
 ruleOverlay.classList.remove("hidden");
 gameActive = false;
 }
@@ -866,6 +1155,7 @@ function renderRound() {
 var size = getGridSize(completed);
 var total = size * size;
 var oddIndex = Math.floor(Math.random() * total);
+currentOddIndex = oddIndex;
 var shapes = getTileShapes(total, completed);
 var colors = pickColors(completed);
 board.style.gridTemplateColumns = "repeat(" + size + ", 1fr)";
@@ -879,6 +1169,8 @@ tile.style.background = i === oddIndex ? colors.odd : colors.normal;
 tile.setAttribute("aria-label", "Color tile");
 if (i === oddIndex) {
 tile.addEventListener("click", onOddPicked);
+} else {
+tile.addEventListener("click", onWrongPicked);
 }
 board.appendChild(tile);
 }
@@ -897,6 +1189,14 @@ updateClockVisual();
 }
 renderRound();
 }
+function onWrongPicked() {
+if (!gameActive) return;
+mistakes += 1;
+updateLivesVisual();
+if (mistakes >= MAX_MISTAKES) {
+finishGame("mistakes");
+}
+}
 function startClockLoop() {
 stopClockLoop();
 lastTickMs = performance.now();
@@ -910,111 +1210,219 @@ var dt = (now - lastTickMs) / 1000;
 lastTickMs = now;
 remainingTime = Math.max(0, remainingTime - dt);
 updateClockVisual();
+
 if (remainingTime <= 0) {
-finishGame();
+finishGame("time");
 }
 }, 60);
 }
+
 function stopClockLoop() {
 if (tickHandle !== null) {
 clearInterval(tickHandle);
 tickHandle = null;
 }
 }
+
 function updateClockVisual() {
 clockNum.textContent = String(Math.ceil(remainingTime));
 var ratio = totalDuration > 0 ? remainingTime / totalDuration : 0;
 clockProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
 }
+
+function updateLivesVisual() {
+livesCrosses.forEach(function (el, idx) {
+el.classList.toggle("used", idx < mistakes);
+});
+}
+
+function dedupeBestScores(list) {
+var byPlayer = new Map();
+(list || new Array()).forEach(function (entry) {
+if (!entry || !entry.name) return;
+var key = String(entry.name).toLowerCase();
+var numericScore = Number(entry.score) || 0;
+var prev = byPlayer.get(key);
+if (!prev || numericScore > prev.score) {
+byPlayer.set(key, { name: entry.name, score: numericScore });
+}
+});
+var unique = Array.from(byPlayer.values());
+unique.sort(function (a, b) {
+return b.score - a.score;
+});
+return unique;
+}
+
 function recordScore(mode, name, score) {
 if (score <= 0 || !name) return;
 var all = loadJson(STORAGE_SCORES, { rush: new Array(), survival: new Array() });
-var list = mode === "rush" ? all.rush : all.survival;
+var list = dedupeBestScores(mode === "rush" ? all.rush : all.survival);
+var key = name.toLowerCase();
+var existing = list.find(function (entry) {
+return entry.name.toLowerCase() === key;
+});
+if (existing) {
+existing.name = name;
+if (score > existing.score) {
+existing.score = score;
+}
+} else {
 list.push({ name: name, score: score });
+}
 list.sort(function (a, b) {
 return b.score - a.score;
 });
 if (mode === "rush") {
-all.rush = list.slice(0, 50);
+all.rush = list;
 } else {
-all.survival = list.slice(0, 50);
+all.survival = list;
 }
 saveJson(STORAGE_SCORES, all);
+if (!leaderboardScreen.classList.contains("hidden") && activeLbMode === mode) {
+renderLeaderboard(mode);
 }
-function finishGame() {
+}
+
+function getLeaderboardRows(mode) {
+var now = Date.now();
+var all = loadJson(STORAGE_SCORES, { rush: new Array(), survival: new Array() });
+var liveRows = dedupeBestScores(mode === "rush" ? all.rush : all.survival);
+
+var cache = loadJson(STORAGE_LB_CACHE, {
+rush: { updatedAt: 0, others: new Array() },
+survival: { updatedAt: 0, others: new Array() }
+});
+var bucket = mode === "rush" ? cache.rush : cache.survival;
+var myKey = playerName.toLowerCase();
+
+if (!bucket || now - bucket.updatedAt >= OTHER_REFRESH_MS) {
+bucket = {
+updatedAt: now,
+others: liveRows.filter(function (entry) {
+return entry.name.toLowerCase() !== myKey;
+})
+};
+if (mode === "rush") {
+cache.rush = bucket;
+} else {
+cache.survival = bucket;
+}
+saveJson(STORAGE_LB_CACHE, cache);
+}
+
+var myEntry = liveRows.find(function (entry) {
+return entry.name.toLowerCase() === myKey;
+});
+var combined = (bucket.others || new Array()).slice();
+if (myEntry) {
+combined.push(myEntry);
+}
+return dedupeBestScores(combined).slice(0, 50);
+}
+
+function finishGame(reason) {
 stopClockLoop();
 gameActive = false;
 recordScore(currentMode, playerName, completed);
-var label = currentMode === "rush" ? "Color Rush" : "Color Survival";
-endSummary.textContent = label + " finished with a score of " + completed + ".";
-endOverlay.classList.remove("hidden");
+
+var tiles = board.querySelectorAll(".tile");
+if (currentOddIndex >= 0 && currentOddIndex < tiles.length) {
+tiles.item(currentOddIndex).classList.add("reveal-answer");
 }
-playAgainBtn.addEventListener("click", function () {
-endOverlay.classList.add("hidden");
+
+var label = currentMode === "rush" ? "Color Rush" : "Color Survival";
+var prefix = reason === "mistakes" ? "3 wrong! " : "Time's up! ";
+postRoundMsg.textContent = prefix + label + " score: " + completed;
+postRoundBar.classList.remove("hidden");
+}
+
+underGridPlayAgainBtn.addEventListener("click", function () {
+postRoundBar.classList.add("hidden");
 openMode(currentMode);
 });
-endHomeBtn.addEventListener("click", function () {
-endOverlay.classList.add("hidden");
+
+underGridHomeBtn.addEventListener("click", function () {
+postRoundBar.classList.add("hidden");
 showScreen("home");
 });
+
 quitBtn.addEventListener("click", function () {
 if (!ruleOverlay.classList.contains("hidden")) {
 ruleOverlay.classList.add("hidden");
 showScreen("home");
 return;
 }
+if (!postRoundBar.classList.contains("hidden")) {
+postRoundBar.classList.add("hidden");
+showScreen("home");
+return;
+}
 gameActive = false;
 quitOverlay.classList.remove("hidden");
 });
+
 quitNoBtn.addEventListener("click", function () {
 quitOverlay.classList.add("hidden");
 lastTickMs = performance.now();
 gameActive = true;
 });
+
 quitYesBtn.addEventListener("click", function () {
 stopClockLoop();
 quitOverlay.classList.add("hidden");
 recordScore(currentMode, playerName, completed);
 showScreen("home");
 });
+
 document.getElementById("openLeaderboardBtn").addEventListener("click", function () {
 renderLeaderboard("rush");
 showScreen("leaderboard");
 });
+
 backBtn.addEventListener("click", function () {
 showScreen("home");
 });
+
 lbTabRush.addEventListener("click", function () {
 renderLeaderboard("rush");
 });
+
 lbTabSurvival.addEventListener("click", function () {
 renderLeaderboard("survival");
 });
+
 function renderLeaderboard(mode) {
+activeLbMode = mode;
 lbTabRush.classList.toggle("active", mode === "rush");
 lbTabSurvival.classList.toggle("active", mode === "survival");
 lbHeading.textContent =
 mode === "rush" ? "Color Rush Top Players" : "Color Survival Top Players";
-var all = loadJson(STORAGE_SCORES, { rush: new Array(), survival: new Array() });
-var rows = (mode === "rush" ? all.rush : all.survival) || new Array();
-rows = rows.slice(0, 50);
+
+var rows = getLeaderboardRows(mode);
+
 if (rows.length === 0) {
 lbList.innerHTML = '<div class="lb-empty">No scores recorded yet.</div>';
 return;
 }
+
 lbList.innerHTML = "";
 rows.forEach(function (entry, index) {
 var row = document.createElement("div");
 row.className = "lb-row";
+
 var rank = document.createElement("span");
 rank.className = "lb-rank";
 rank.textContent = "#" + (index + 1);
+
 var name = document.createElement("span");
 name.className = "lb-name";
 name.textContent = entry.name;
+
 var score = document.createElement("span");
 score.className = "lb-score";
 score.textContent = String(entry.score);
+
 row.appendChild(rank);
 row.appendChild(name);
 row.appendChild(score);
@@ -1024,4 +1432,3 @@ lbList.appendChild(row);
 </script>
 </body>
 </html>
-
