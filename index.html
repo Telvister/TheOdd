@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Odd — A Game of Colors</title>
+<style>
+:root {
+--bg: #fdf3c7;
+--bar-bg: #f6e49c;
+--surface: #fffbe6;
+--text: #362912;
+--muted: #76633d;
+--border: #e5cf86;
+--accent: #b86b14;
+--accent-hover: #96550d;
+--danger: #c8332b;
+--danger-hover: #a62620;
+--shadow: 0 10px 30px rgba(84, 61, 14, 0.12);
+}
+
+html.dark-theme {
+--bg: #16112b;
+--bar-bg: #1f183d;
+--surface: #261e4a;
+--text: #f3efff;
+--muted: #b3a6db;
+--border: #3d3170;
+--accent: #7c3aed;
+--accent-hover: #6d28d9;
+--danger: #e11d48;
+--danger-hover: #be123c;
+--shadow: 0 10px 30px rgba(9, 6, 22, 0.55);
+}
+
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+
+html,
+body {
+height: 100dvh;
+overflow: hidden;
+overscroll-behavior: none;
+}
+
+body {
+font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+background: var(--bg);
+color: var(--text);
+display: flex;
+flex-direction: column;
+transition: background 0.2s ease, color 0.2s ease;
+}
+
+
+.topbar {
+height: 52px;
+background: var(--bar-bg);
+border-bottom: 1px solid var(--border);
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 14px;
+position: sticky;
+top: 0;
+z-index: 30;
+}
+
+.topbar-left,
+.topbar-right {
+display: flex;
+align-items: center;
+min-width: 90px;
+}
+
+.topbar-right {
+position: relative;
+justify-content: flex-end;
+}
+
+.nav-btn {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: transparent;
+border: 1px solid transparent;
+color: var(--text);
+font-size: 0.95rem;
+font-weight: 600;
+padding: 6px 10px;
+border-radius: 8px;
+cursor: pointer;
+}
+
+.nav-btn:hover {
+background: var(--surface);
+border-color: var(--border);
+}
+
+.menu-dropdown {
+position: absolute;
+top: 44px;
+right: 0;
+width: 170px;
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 12px;
+box-shadow: var(--shadow);
+padding: 6px;
+display: none;
+flex-direction: column;
+gap: 4px;
+z-index: 50;
+}
+
+.menu-dropdown.open {
+display: flex;
+}
+
+.menu-option {
+width: 100%;
+text-align: left;
+background: transparent;
+border: none;
+color: var(--text);
+padding: 9px 10px;
+border-radius: 8px;
+font-size: 0.92rem;
+font-weight: 500;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+.menu-option:hover {
+background: var(--bar-bg);
+}
+
+.hidden {
+display: none !important;
+}
+
+.screen {
+flex: 1;
+width: 100%;
+max-width: 720px;
+margin: 0 auto;
+padding: 20px 16px 32px;
+display: flex;
+flex-direction: column;
+}
+
+#loginScreen {
+justify-content: center;
+align-items: center;
+}
+
+.login-row {
+display: flex;
+align-items: center;
+gap: 10px;
+width: 100%;
+max-width: 390px;
+}
+
+.login-input {
+flex: 1;
+height: 52px;
+padding: 0 18px;
+border-radius: 14px;
+border: 1.5px solid var(--border);
+background: var(--surface);
+color: var(--text);
+font-size: 1rem;
+outline: none;
+box-shadow: var(--shadow);
+}
+
+.login-input:focus {
+border-color: var(--accent);
+}
+
+.login-go {
+width: 52px;
+height: 52px;
+border-radius: 14px;
+border: none;
+background: var(--accent);
+color: #ffffff;
+font-size: 1.35rem;
+cursor: pointer;
+display: grid;
+place-items: center;
+box-shadow: var(--shadow);
+flex-shrink: 0;
+}
+
+.login-go:hover {
+background: var(--accent-hover);
+}
+
+.error-msg {
+margin-top: 12px;
+min-height: 20px;
+font-size: 0.9rem;
+color: var(--danger);
+font-weight: 500;
+}
+
+#homeScreen {
+justify-content: space-between;
+align-items: center;
+text-align: center;
+}
+
+.home-top-spacer { flex: 0.9; }
+.home-mid-spacer { flex: 1.1; }
+.home-bottom-spacer { flex: 1.4; }
+
+.game-title {
+font-size: clamp(2.3rem, 6vw, 3.3rem);
+font-weight: 800;
+letter-spacing: -0.03em;
+}
+
+.home-controls {
+width: 100%;
+max-width: 460px;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 14px;
+}
+
+.leaderboard-btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 9px;
+padding: 11px 22px;
+border-radius: 12px;
+border: 1px solid var(--border);
+background: var(--surface);
+color: var(--text);
+font-size: 0.98rem;
+font-weight: 700;
+cursor: pointer;
+box-shadow: var(--shadow);
+}
+
+.leaderboard-btn:hover {
+border-color: var(--accent);
+}
+
+.mode-row {
+width: 100%;
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 14px;
+}
+
+.mode-btn {
+padding: 18px 14px;
+border-radius: 14px;
+border: none;
+background: var(--accent);
+color: #ffffff;
+font-size: 1.05rem;
+font-weight: 700;
+cursor: pointer;
+box-shadow: var(--shadow);
+}
+
+.mode-btn:hover {
+background: var(--accent-hover);
+}
+
+#gameScreen {
+align-items: center;
+gap: 18px;
+}
+
+.hud {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 28px;
+margin-top: 4px;
+}
+
+.clock-wrap {
+position: relative;
+width: 82px;
+height: 82px;
+display: grid;
+place-items: center;
+}
+
+.clock-svg {
+width: 82px;
+height: 82px;
+transform: rotate(-90deg);
+}
+
+.clock-track {
+fill: none;
+stroke: var(--border);
+stroke-width: 7;
+}
+
+.clock-progress {
+fill: none;
+stroke: var(--accent);
+stroke-width: 7;
+stroke-linecap: round;
+transition: stroke-dashoffset 0.1s linear;
+}
+
+.clock-num {
+position: absolute;
+font-size: 1.4rem;
+font-weight: 800;
+font-variant-numeric: tabular-nums;
+}
+
+.score-box {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 14px;
+padding: 10px 20px;
+min-width: 108px;
+text-align: center;
+box-shadow: var(--shadow);
+}
+
+.score-label {
+font-size: 0.78rem;
+text-transform: uppercase;
+letter-spacing: 0.06em;
+color: var(--muted);
+font-weight: 700;
+}
+
+.score-val {
+font-size: 1.55rem;
+font-weight: 800;
+font-variant-numeric: tabular-nums;
+}
+
+.board {
+width: min(90vw, 430px);
+height: min(90vw, 430px);
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 18px;
+padding: 14px;
+display: grid;
+gap: 10px;
+box-shadow: var(--shadow);
+}
+
+.tile {
+width: 100%;
+height: 100%;
+border: none;
+cursor: pointer;
+transition: transform 0.08s ease;
+}
+
+.tile:active {
+transform: scale(0.95);
+}
+
+.shape-square { border-radius: 12px; }
+.shape-circle { border-radius: 50%; }
+.shape-pill { border-radius: 999px / 48%; }
+.shape-diamond { clip-path: polygon(50% 3%, 97% 50%, 50% 97%, 3% 50%); border-radius: 0; }
+.shape-hex { clip-path: polygon(25% 5%, 75% 5%, 98% 50%, 75% 95%, 25% 95%, 2% 50%); border-radius: 0; }
+.shape-triangle { clip-path: polygon(50% 4%, 96% 94%, 4% 94%); border-radius: 0; }
+
+.overlay {
+position: fixed;
+inset: 0;
+background: rgba(0, 0, 0, 0.45);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
+z-index: 60;
+}
+
+.slide-card {
+width: 100%;
+max-width: 340px;
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 18px;
+padding: 24px 20px;
+text-align: center;
+box-shadow: var(--shadow);
+animation: slideUp 0.2s ease;
+}
+
+@keyframes slideUp {
+from { opacity: 0; transform: translateY(16px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-card h2 {
+font-size: 1.3rem;
+margin-bottom: 10px;
+}
+
+.slide-card p {
+color: var(--muted);
+font-size: 0.96rem;
+line-height: 1.5;
+margin-bottom: 18px;
+}
+
+.slide-actions {
+display: flex;
+justify-content: center;
+gap: 10px;
+}
+
+.btn-primary {
+background: var(--accent);
+color: #ffffff;
+border: none;
+border-radius: 10px;
+padding: 10px 20px;
+font-weight: 700;
+font-size: 0.95rem;
+cursor: pointer;
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-red {
+background: var(--danger);
+color: #ffffff;
+border: none;
+border-radius: 10px;
+padding: 10px 22px;
+font-weight: 700;
+font-size: 0.95rem;
+cursor: pointer;
+}
+
+.btn-red:hover { background: var(--danger-hover); }
+
+.btn-simple {
+background: transparent;
+color: var(--text);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 10px 22px;
+font-weight: 600;
+font-size: 0.95rem;
+cursor: pointer;
+}
+
+.btn-simple:hover { background: var(--bar-bg); }
+
+
+#leaderboardScreen {
+gap: 16px;
+min-height: 0;
+}
+
+.lb-tabs {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 8px;
+background: var(--bar-bg);
+
+padding: 5px;
+border-radius: 12px;
+}
+.lb-tab {
+border: none;
+background: transparent;
+color: var(--muted);
+padding: 10px;
+border-radius: 9px;
+font-weight: 700;
+font-size: 0.95rem;
+cursor: pointer;
+}
+.lb-tab.active {
+background: var(--surface);
+color: var(--text);
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+.lb-heading {
+font-size: 1.35rem;
+font-weight: 800;
+text-align: center;
+}
+.lb-list {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 16px;
+overflow-y: auto;
+overscroll-behavior: contain;
+-webkit-overflow-scrolling: touch;
+box-shadow: var(--shadow);
+}
+.lb-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 11px 16px;
+border-bottom: 1px solid var(--border);
+font-size: 0.95rem;
+}
+.lb-row:last-child {
+border-bottom: none;
+}
+.lb-rank {
+width: 38px;
+font-weight: 700;
+color: var(--muted);
+font-variant-numeric: tabular-nums;
+}
+.lb-name {
+flex: 1;
+font-weight: 600;
+}
+.lb-score {
+font-weight: 800;
+font-variant-numeric: tabular-nums;
+}
+.lb-empty {
+padding: 24px;
+text-align: center;
+color: var(--muted);
+}
+
+
+</style>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-left">
+<button id="quitBtn" class="nav-btn hidden" type="button">← Quit</button>
+<button id="backBtn" class="nav-btn hidden" type="button">← Back</button>
+</div>
+<div class="topbar-right">
+<button id="menuBtn" class="nav-btn" type="button" aria-label="Theme menu">☰</button>
+<div id="menuDropdown" class="menu-dropdown">
+<button id="lightOption" class="menu-option" type="button">
+<span>Light Mode</span><span id="checkLight">✓</span>
+</button>
+<button id="darkOption" class="menu-option" type="button">
+<span>Dark Mode</span><span id="checkDark"></span>
+</button>
+</div>
+</div>
+</header>
+
+<section id="loginScreen" class="screen">
+<div class="login-row">
+<input id="nameInput" class="login-input" type="text" placeholder="Enter your name" maxlength="24" />
+<button id="loginGoBtn" class="login-go" type="button" aria-label="Continue">→</button>
+</div>
+<div id="loginError" class="error-msg"></div>
+</section>
+
+<section id="homeScreen" class="screen hidden">
+<div class="home-top-spacer"></div>
+<h1 class="game-title">The Odd</h1>
+<div class="home-mid-spacer"></div>
+<div class="home-controls">
+<button id="openLeaderboardBtn" class="leaderboard-btn" type="button">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="#eab308" aria-hidden="true">
+<path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+</svg>
+<span>Leaderboard</span>
+</button>
+<div class="mode-row">
+<button id="rushBtn" class="mode-btn" type="button">Color Rush</button>
+<button id="survivalBtn" class="mode-btn" type="button">Color Survival</button>
+</div>
+</div>
+<div class="home-bottom-spacer"></div>
+</section>
+
+<section id="gameScreen" class="screen hidden">
+<div class="hud">
+<div class="clock-wrap">
+<svg class="clock-svg" viewBox="0 0 82 82">
+<circle class="clock-track" cx="41" cy="41" r="35"></circle>
+<circle id="clockProgress" class="clock-progress" cx="41" cy="41" r="35"></circle>
+</svg>
+<span id="clockNum" class="clock-num">60</span>
+</div>
+<div class="score-box">
+<div class="score-label">Score</div>
+<div id="scoreVal" class="score-val">0</div>
+</div>
+</div>
+<div id="board" class="board"></div>
+</section>
+
+<section id="leaderboardScreen" class="screen hidden">
+<div class="lb-tabs">
+<button id="lbTabRush" class="lb-tab active" type="button">Color Rush</button>
+<button id="lbTabSurvival" class="lb-tab" type="button">Color Survival</button>
+</div>
+<h2 id="lbHeading" class="lb-heading">Color Rush Top Players</h2>
+<div id="lbList" class="lb-list"></div>
+</section>
+
+<div id="ruleOverlay" class="overlay hidden">
+<div class="slide-card">
+<h2 id="ruleTitle">Color Rush</h2>
+<p id="ruleText"></p>
+<div class="slide-actions">
+<button id="ruleStartBtn" class="btn-primary" type="button">Play</button>
+</div>
+</div>
+</div>
+
+<div id="quitOverlay" class="overlay hidden">
+<div class="slide-card">
+<h2>Are you going to quit?</h2>
+<p>Your current score will be saved to the leaderboard if above 0.</p>
+<div class="slide-actions">
+<button id="quitYesBtn" class="btn-red" type="button">Yes</button>
+<button id="quitNoBtn" class="btn-simple" type="button">No</button>
+</div>
+</div>
+</div>
+
+<div id="endOverlay" class="overlay hidden">
+<div class="slide-card">
+<h2>Time's Up</h2>
+<p id="endSummary"></p>
+<div class="slide-actions">
+<button id="playAgainBtn" class="btn-primary" type="button">Play Again</button>
+<button id="endHomeBtn" class="btn-simple" type="button">Home</button>
+</div>
+</div>
+</div>
+
+<script>
+
+
+var STORAGE_USERS = "theodd_users_v1";
+var STORAGE_SCORES = "theodd_scores_v1";
+var RING_CIRCUMFERENCE = 2 * Math.PI * 35;
+var SHAPE_POOL = new Array(
+"shape-circle",
+"shape-diamond",
+"shape-hex",
+"shape-pill",
+"shape-triangle"
+);
+var BASE_HUES = new Array(0, 28, 52, 95, 145, 185, 215, 255, 290, 330);
+var playerName = "";
+var currentMode = "rush";
+var completed = 0;
+var timerStarted = false;
+var totalDuration = 60;
+var remainingTime = 60;
+var tickHandle = null;
+var lastTickMs = 0;
+var lastHueIndex = -1;
+var gameActive = false;
+var loginScreen = document.getElementById("loginScreen");
+var homeScreen = document.getElementById("homeScreen");
+var gameScreen = document.getElementById("gameScreen");
+var leaderboardScreen = document.getElementById("leaderboardScreen");
+var quitBtn = document.getElementById("quitBtn");
+var backBtn = document.getElementById("backBtn");
+var menuBtn = document.getElementById("menuBtn");
+var menuDropdown = document.getElementById("menuDropdown");
+var lightOption = document.getElementById("lightOption");
+var darkOption = document.getElementById("darkOption");
+var checkLight = document.getElementById("checkLight");
+var checkDark = document.getElementById("checkDark");
+var nameInput = document.getElementById("nameInput");
+var loginGoBtn = document.getElementById("loginGoBtn");
+var loginError = document.getElementById("loginError");
+var clockProgress = document.getElementById("clockProgress");
+var clockNum = document.getElementById("clockNum");
+var scoreVal = document.getElementById("scoreVal");
+var board = document.getElementById("board");
+var ruleOverlay = document.getElementById("ruleOverlay");
+var ruleTitle = document.getElementById("ruleTitle");
+var ruleText = document.getElementById("ruleText");
+var ruleStartBtn = document.getElementById("ruleStartBtn");
+var quitOverlay = document.getElementById("quitOverlay");
+var quitYesBtn = document.getElementById("quitYesBtn");
+var quitNoBtn = document.getElementById("quitNoBtn");
+var endOverlay = document.getElementById("endOverlay");
+var endSummary = document.getElementById("endSummary");
+var playAgainBtn = document.getElementById("playAgainBtn");
+var endHomeBtn = document.getElementById("endHomeBtn");
+var lbTabRush = document.getElementById("lbTabRush");
+var lbTabSurvival = document.getElementById("lbTabSurvival");
+var lbHeading = document.getElementById("lbHeading");
+var lbList = document.getElementById("lbList");
+clockProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+clockProgress.style.strokeDashoffset = "0";
+function loadJson(key, fallback) {
+try {
+var raw = localStorage.getItem(key);
+return raw ? JSON.parse(raw) : fallback;
+} catch (err) {
+return fallback;
+}
+}
+function saveJson(key, value) {
+localStorage.setItem(key, JSON.stringify(value));
+}
+function showScreen(target) {
+loginScreen.classList.toggle("hidden", target !== "login");
+homeScreen.classList.toggle("hidden", target !== "home");
+gameScreen.classList.toggle("hidden", target !== "game");
+leaderboardScreen.classList.toggle("hidden", target !== "leaderboard");
+quitBtn.classList.toggle("hidden", target !== "game");
+backBtn.classList.toggle("hidden", target !== "leaderboard");
+menuDropdown.classList.remove("open");
+}
+function applyTheme(mode) {
+if (mode === "dark") {
+document.documentElement.classList.add("dark-theme");
+checkLight.textContent = "";
+checkDark.textContent = "\u2713";
+} else {
+document.documentElement.classList.remove("dark-theme");
+checkLight.textContent = "\u2713";
+checkDark.textContent = "";
+}
+menuDropdown.classList.remove("open");
+}
+menuBtn.addEventListener("click", function (e) {
+e.stopPropagation();
+menuDropdown.classList.toggle("open");
+});
+lightOption.addEventListener("click", function () {
+applyTheme("light");
+});
+darkOption.addEventListener("click", function () {
+applyTheme("dark");
+});
+document.addEventListener("click", function () {
+menuDropdown.classList.remove("open");
+});
+function handleLogin() {
+var trimmed = nameInput.value.trim();
+if (!trimmed) {
+loginError.textContent = "Please type a name first.";
+return;
+}
+var users = loadJson(STORAGE_USERS, new Array());
+var exists = users.some(function (u) {
+return u.toLowerCase() === trimmed.toLowerCase();
+});
+if (exists) {
+loginError.textContent = "That name is already taken. Try another.";
+return;
+}
+users.push(trimmed);
+saveJson(STORAGE_USERS, users);
+playerName = trimmed;
+loginError.textContent = "";
+showScreen("home");
+}
+loginGoBtn.addEventListener("click", handleLogin);
+nameInput.addEventListener("keydown", function (e) {
+if (e.key === "Enter") handleLogin();
+});
+document.getElementById("rushBtn").addEventListener("click", function () {
+openMode("rush");
+});
+document.getElementById("survivalBtn").addEventListener("click", function () {
+openMode("survival");
+});
+function openMode(mode) {
+currentMode = mode;
+completed = 0;
+timerStarted = false;
+totalDuration = mode === "rush" ? 60 : 20;
+remainingTime = totalDuration;
+scoreVal.textContent = "0";
+updateClockVisual();
+showScreen("game");
+renderRound();
+ruleTitle.textContent = mode === "rush" ? "Color Rush" : "Color Survival";
+ruleText.textContent =
+mode === "rush"
+? "Find the odd color as many times as possible within 60 seconds. The timer starts after you finish the first one."
+: "Find the odd color within 20 seconds each round. The timer starts after you finish the first one.";
+ruleOverlay.classList.remove("hidden");
+gameActive = false;
+}
+ruleStartBtn.addEventListener("click", function () {
+ruleOverlay.classList.add("hidden");
+gameActive = true;
+});
+function getGridSize(done) {
+if (done < 2) return 2;
+if (done < 6) return 3;
+if (done < 11) return 4;
+return 5;
+}
+function getTileShapes(count, done) {
+var list = new Array();
+var i;
+if (done < 10) {
+for (i = 0; i < count; i++) {
+list.push("shape-square");
+}
+return list;
+}
+if (done < 15) {
+var shared = SHAPE_POOL.at((done - 10) % SHAPE_POOL.length);
+for (i = 0; i < count; i++) {
+list.push(shared);
+}
+return list;
+}
+for (i = 0; i < count; i++) {
+list.push(SHAPE_POOL.at(Math.floor(Math.random() * SHAPE_POOL.length)));
+}
+return list;
+}
+function pickColors(done) {
+var idx = Math.floor(Math.random() * BASE_HUES.length);
+if (idx === lastHueIndex) {
+idx = (idx + 1) % BASE_HUES.length;
+}
+lastHueIndex = idx;
+var baseHue = (BASE_HUES.at(idx) + Math.floor(Math.random() * 14) - 7 + 360) % 360;
+var sat = 66 + (done % 3) * 5;
+var light = 46 + ((done * 3) % 9);
+var lightDelta;
+var hueShift;
+if (done < 4) {
+lightDelta = 17 - done * 1.5;
+hueShift = 9;
+} else if (done < 10) {
+lightDelta = 11 - (done - 4) * 0.7;
+hueShift = 5;
+} else {
+lightDelta = Math.max(4.4, 7.2 - (done - 10) * 0.25);
+hueShift = 3;
+}
+var direction = light > 50 ? -1 : 1;
+var oddLight = Math.min(82, Math.max(18, light + direction * lightDelta));
+var oddHue = (baseHue + direction * hueShift + 360) % 360;
+return {
+normal: "hsl(" + baseHue + " " + sat + "% " + light + "%)",
+odd: "hsl(" + oddHue + " " + Math.min(86, sat + 3) + "% " + oddLight + "%)"
+};
+}
+function renderRound() {
+var size = getGridSize(completed);
+var total = size * size;
+var oddIndex = Math.floor(Math.random() * total);
+var shapes = getTileShapes(total, completed);
+var colors = pickColors(completed);
+board.style.gridTemplateColumns = "repeat(" + size + ", 1fr)";
+board.style.gridTemplateRows = "repeat(" + size + ", 1fr)";
+board.innerHTML = "";
+for (var i = 0; i < total; i++) {
+var tile = document.createElement("button");
+tile.type = "button";
+tile.className = "tile " + shapes.at(i);
+tile.style.background = i === oddIndex ? colors.odd : colors.normal;
+tile.setAttribute("aria-label", "Color tile");
+if (i === oddIndex) {
+tile.addEventListener("click", onOddPicked);
+}
+board.appendChild(tile);
+}
+}
+function onOddPicked() {
+if (!gameActive) return;
+completed += 1;
+scoreVal.textContent = String(completed);
+if (!timerStarted) {
+timerStarted = true;
+startClockLoop();
+} else if (currentMode === "survival") {
+remainingTime = totalDuration;
+lastTickMs = performance.now();
+updateClockVisual();
+}
+renderRound();
+}
+function startClockLoop() {
+stopClockLoop();
+lastTickMs = performance.now();
+tickHandle = setInterval(function () {
+if (!gameActive) {
+lastTickMs = performance.now();
+return;
+}
+var now = performance.now();
+var dt = (now - lastTickMs) / 1000;
+lastTickMs = now;
+remainingTime = Math.max(0, remainingTime - dt);
+updateClockVisual();
+if (remainingTime <= 0) {
+finishGame();
+}
+}, 60);
+}
+function stopClockLoop() {
+if (tickHandle !== null) {
+clearInterval(tickHandle);
+tickHandle = null;
+}
+}
+function updateClockVisual() {
+clockNum.textContent = String(Math.ceil(remainingTime));
+var ratio = totalDuration > 0 ? remainingTime / totalDuration : 0;
+clockProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
+}
+function recordScore(mode, name, score) {
+if (score <= 0 || !name) return;
+var all = loadJson(STORAGE_SCORES, { rush: new Array(), survival: new Array() });
+var list = mode === "rush" ? all.rush : all.survival;
+list.push({ name: name, score: score });
+list.sort(function (a, b) {
+return b.score - a.score;
+});
+if (mode === "rush") {
+all.rush = list.slice(0, 50);
+} else {
+all.survival = list.slice(0, 50);
+}
+saveJson(STORAGE_SCORES, all);
+}
+function finishGame() {
+stopClockLoop();
+gameActive = false;
+recordScore(currentMode, playerName, completed);
+var label = currentMode === "rush" ? "Color Rush" : "Color Survival";
+endSummary.textContent = label + " finished with a score of " + completed + ".";
+endOverlay.classList.remove("hidden");
+}
+playAgainBtn.addEventListener("click", function () {
+endOverlay.classList.add("hidden");
+openMode(currentMode);
+});
+endHomeBtn.addEventListener("click", function () {
+endOverlay.classList.add("hidden");
+showScreen("home");
+});
+quitBtn.addEventListener("click", function () {
+if (!ruleOverlay.classList.contains("hidden")) {
+ruleOverlay.classList.add("hidden");
+showScreen("home");
+return;
+}
+gameActive = false;
+quitOverlay.classList.remove("hidden");
+});
+quitNoBtn.addEventListener("click", function () {
+quitOverlay.classList.add("hidden");
+lastTickMs = performance.now();
+gameActive = true;
+});
+quitYesBtn.addEventListener("click", function () {
+stopClockLoop();
+quitOverlay.classList.add("hidden");
+recordScore(currentMode, playerName, completed);
+showScreen("home");
+});
+document.getElementById("openLeaderboardBtn").addEventListener("click", function () {
+renderLeaderboard("rush");
+showScreen("leaderboard");
+});
+backBtn.addEventListener("click", function () {
+showScreen("home");
+});
+lbTabRush.addEventListener("click", function () {
+renderLeaderboard("rush");
+});
+lbTabSurvival.addEventListener("click", function () {
+renderLeaderboard("survival");
+});
+function renderLeaderboard(mode) {
+lbTabRush.classList.toggle("active", mode === "rush");
+lbTabSurvival.classList.toggle("active", mode === "survival");
+lbHeading.textContent =
+mode === "rush" ? "Color Rush Top Players" : "Color Survival Top Players";
+var all = loadJson(STORAGE_SCORES, { rush: new Array(), survival: new Array() });
+var rows = (mode === "rush" ? all.rush : all.survival) || new Array();
+rows = rows.slice(0, 50);
+if (rows.length === 0) {
+lbList.innerHTML = '<div class="lb-empty">No scores recorded yet.</div>';
+return;
+}
+lbList.innerHTML = "";
+rows.forEach(function (entry, index) {
+var row = document.createElement("div");
+row.className = "lb-row";
+var rank = document.createElement("span");
+rank.className = "lb-rank";
+rank.textContent = "#" + (index + 1);
+var name = document.createElement("span");
+name.className = "lb-name";
+name.textContent = entry.name;
+var score = document.createElement("span");
+score.className = "lb-score";
+score.textContent = String(entry.score);
+row.appendChild(rank);
+row.appendChild(name);
+row.appendChild(score);
+lbList.appendChild(row);
+});
+}
+</script>
+</body>
+</html>
+
